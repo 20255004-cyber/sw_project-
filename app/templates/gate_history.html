@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Gate History | SCPPMS{% endblock %}
+{% block page_title %}Recent Gate history{% endblock %}
+
+{% block content %}
+<p class="page-intro">
+  Persisted Gate attempts, newest first. Authorization tokens are not included
+  in event history.
+</p>
+{% if initial_error %}
+<p class="alert" role="alert">{{ initial_error }}</p>
+{% elif entries %}
+<div class="table-wrap">
+  <table class="history-table">
+    <caption>Recent Gate attempts</caption>
+    <thead>
+      <tr>
+        <th scope="col">Timestamp</th>
+        <th scope="col">Plate</th>
+        <th scope="col">Zone</th>
+        <th scope="col">Event</th>
+        <th scope="col">Decision</th>
+        <th scope="col">Reason</th>
+        <th scope="col">Latency</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td><time>{{ entry.event_timestamp }}</time></td>
+        <td>{{ entry.plate_number }}</td>
+        <td>{% if entry.zone_id is not none %}Zone {{ entry.zone_id }}{% else %}Unassigned{% endif %}</td>
+        <td>{{ entry.event_type }}</td>
+        <td><span class="decision {{ entry.decision|lower }}">{{ entry.decision }}</span></td>
+        <td>{{ entry.reason }}</td>
+        <td>{{ entry.execution_time_ms|round(2) }} ms</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty-state" role="status">No Gate activity has been recorded.</p>
+{% endif %}
+{% endblock %}

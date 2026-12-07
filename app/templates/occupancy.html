@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Occupancy | SCPPMS{% endblock %}
+{% block page_title %}Parking occupancy{% endblock %}
+
+{% block content %}
+<p class="page-intro">
+  Occupancy is calculated from persisted parking-space records. Sensor readings
+  are supplementary and do not change stored availability.
+</p>
+{% include "_occupancy_panel.html" %}
+{% endblock %}
+
+{% block page_scripts %}
+<script defer src="{{ url_for('static', filename='js/occupancy.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Gate Simulator | SCPPMS{% endblock %}
+{% block page_title %}Gate simulator{% endblock %}
+
+{% block content %}
+<p class="page-intro">
+  Send fictional test requests to the configured Gate API. Authorization is
+  decided on the server; this page is not connected to a physical barrier.
+</p>
+{% if initial_error %}
+<p class="alert" role="alert">{{ initial_error }}</p>
+{% endif %}
+{% if not gate_available %}
+<p class="notice" role="status">
+  Gate adapters are not configured. Requests will receive a clear service
+  unavailable response until simulated or approved adapters are supplied.
+</p>
+{% endif %}
+
+<div class="gate-operations">
+  <section class="panel gate-operation" aria-labelledby="entry-heading">
+    <p class="eyebrow">Test operation</p>
+    <h2 id="entry-heading">Entry simulation</h2>
+    <form id="entry-form" class="gate-form" novalidate>
+      <label for="entry-method">Authorization method</label>
+      <select id="entry-method" name="authorization_method">
+        <option value="plate">Vehicle plate</option>
+        <option value="qr">QR token</option>
+      </select>
+
+      <div id="plate-entry-field">
+        <label for="entry-plate">Vehicle plate</label>
+        <input id="entry-plate" name="plate_number" type="text"
+               autocomplete="off" maxlength="32" required>
+      </div>
+
+      <div id="qr-entry-field" hidden>
+        <label for="entry-qr">QR token (fictional test value only)</label>
+        <input id="entry-qr" name="qr_token" type="password"
+               autocomplete="off" disabled>
+      </div>
+
+      <label for="entry-zone">Parking zone</label>
+      <select id="entry-zone" name="zone_id" required>
+        <option value="">Select a zone</option>
+        {% for zone in zones %}
+        <option value="{{ zone.zone_id }}">{{ zone.zone_name }} · {{ zone.zone_status }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" {% if not gate_available or not zones %}disabled{% endif %}>
+        Simulate entry
+      </button>
+    </form>
+    <div id="entry-result" class="gate-result" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <section class="panel gate-operation" aria-labelledby="exit-heading">
+    <p class="eyebrow">Test operation</p>
+    <h2 id="exit-heading">Exit simulation</h2>
+    <form id="exit-form" class="gate-form" novalidate>
+      <label for="exit-plate">Vehicle plate</label>
+      <input id="exit-plate" name="plate_number" type="text"
+             autocomplete="off" maxlength="32" required>
+
+      <label for="exit-zone">Parking zone</label>
+      <select id="exit-zone" name="zone_id" required>
+        <option value="">Select a zone</option>
+        {% for zone in zones %}
+        <option value="{{ zone.zone_id }}">{{ zone.zone_name }} · {{ zone.zone_status }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" {% if not gate_available or not zones %}disabled{% endif %}>
+        Simulate exit
+      </button>
+    </form>
+    <div id="exit-result" class="gate-result" role="status" aria-live="polite" hidden></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script defer src="{{ url_for('static', filename='js/gate-simulator.js') }}"></script>
+{% endblock %}

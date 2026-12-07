@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototype campus parking occupancy and gate simulator.">
+  <title>{% block title %}SCPPMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="brand">
+      <p class="eyebrow">Smart Campus Parking</p>
+      <a class="brand-link" href="{{ url_for('main.dashboard') }}">
+        Smart Campus Parking &amp; Permit Management System
+      </a>
+    </div>
+    <p class="prototype-label">Prototype · simulated integrations only</p>
+  </header>
+
+  <nav class="primary-nav" aria-label="Primary navigation">
+    <a href="{{ url_for('main.dashboard') }}"
+       {% if active_page == "dashboard" %}aria-current="page"{% endif %}>Dashboard</a>
+    <a href="{{ url_for('main.gate_simulator') }}"
+       {% if active_page == "gate" %}aria-current="page"{% endif %}>Gate Simulator</a>
+    <a href="{{ url_for('main.occupancy_page') }}"
+       {% if active_page == "occupancy" %}aria-current="page"{% endif %}>Occupancy</a>
+    <a href="{{ url_for('main.gate_history_page') }}"
+       {% if active_page == "history" %}aria-current="page"{% endif %}>Gate History</a>
+  </nav>
+
+  <main id="main-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">SCPPMS · Prototype</p>
+        <h1>{% block page_title %}Campus parking{% endblock %}</h1>
+      </div>
+      {% block page_actions %}{% endblock %}
+    </div>
+
+    <section class="system-status" aria-labelledby="system-status-heading">
+      <div class="system-status-heading">
+        <h2 id="system-status-heading">System status</h2>
+        <p>No university infrastructure is connected.</p>
+      </div>
+      <ul class="status-list">
+        {% for component in system_status.values() %}
+        <li class="status-item">
+          <span class="status-label">{{ component.label }}</span>
+          <span class="status-state {{ component.state|lower }}">
+            {{ component.state }}
+          </span>
+          <span class="status-message">{{ component.message }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Prototype using local data and simulated adapters; not an access-control system.</p>
+  </footer>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

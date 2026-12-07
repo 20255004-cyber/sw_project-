@@ -1,0 +1,149 @@
+<section aria-labelledby="summary-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Campus snapshot</p>
+      <h2 id="summary-heading">Overall summary</h2>
+    </div>
+    <span id="snapshot-updated" class="muted">
+      {% if dashboard_data and dashboard_data.last_updated %}
+        Data updated {{ dashboard_data.last_updated }}
+      {% else %}
+        No space update recorded
+      {% endif %}
+    </span>
+  </div>
+  <div class="summary-grid">
+    <article class="summary-card">
+      <h3>Total capacity</h3>
+      <p id="overall-capacity" class="metric">
+        {% if dashboard_data %}{{ dashboard_data.overall.total_capacity }}{% else %}--{% endif %}
+      </p>
+      <span>spaces</span>
+    </article>
+    <article class="summary-card">
+      <h3>Occupied</h3>
+      <p id="overall-occupied" class="metric">
+        {% if dashboard_data %}{{ dashboard_data.overall.occupied_spaces }}{% else %}--{% endif %}
+      </p>
+      <span>spaces</span>
+    </article>
+    <article class="summary-card">
+      <h3>Available</h3>
+      <p id="overall-available" class="metric">
+        {% if dashboard_data %}{{ dashboard_data.overall.available_spaces }}{% else %}--{% endif %}
+      </p>
+      <span>spaces</span>
+    </article>
+    <article class="summary-card">
+      <h3>Occupancy</h3>
+      <p id="overall-percentage" class="metric">
+        {% if dashboard_data %}{{ dashboard_data.overall.occupancy_percentage|round(1) }}%{% else %}--{% endif %}
+      </p>
+      <span>of configured capacity</span>
+    </article>
+  </div>
+</section>
+
+{% if initial_error %}
+<p class="alert occupancy-initial-error" role="alert">{{ initial_error }}</p>
+{% endif %}
+
+<section aria-labelledby="zones-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Persisted parking-space state</p>
+      <h2 id="zones-heading">Parking zones</h2>
+    </div>
+    <div class="refresh-controls">
+      <span id="refresh-status" class="muted" role="status" aria-live="polite">
+        {% if initial_error %}{{ initial_error }}{% else %}Ready{% endif %}
+      </span>
+      <button id="refresh-occupancy" class="refresh-button" type="button" aria-controls="zone-list">
+        Refresh
+      </button>
+    </div>
+  </div>
+  <p class="refresh-meta-line">
+    Last successful refresh:
+    <time id="last-refresh">
+      {% if dashboard_data %}{{ dashboard_data.generated_at }}{% else %}Not available{% endif %}
+    </time>
+  </p>
+  <div id="zone-list" class="zone-grid">
+    {% if dashboard_data and dashboard_data.zones %}
+      {% for zone in dashboard_data.zones %}
+      <article class="zone-card" data-zone-id="{{ zone.zone_id }}">
+        <div class="zone-card-heading">
+          <div>
+            <h3 class="zone-name">{{ zone.zone_name }}</h3>
+            <span class="zone-status {{ zone.zone_status|lower }}">{{ zone.zone_status }}</span>
+          </div>
+          <span class="zone-percent">{{ zone.occupancy_percentage|round(1) }}%</span>
+        </div>
+        <progress class="occupancy-progress"
+                  aria-label="{{ zone.zone_name }} occupancy"
+                  max="100"
+                  value="{{ zone.occupancy_percentage }}">
+          {{ zone.occupancy_percentage }}%
+        </progress>
+        <dl class="zone-metrics">
+          <div><dt>Occupied</dt><dd class="zone-occupied">{{ zone.occupied_spaces }}</dd></div>
+          <div><dt>Available</dt><dd class="zone-available">{{ zone.available_spaces }}</dd></div>
+          <div><dt>Capacity</dt><dd class="zone-capacity">{{ zone.total_capacity }}</dd></div>
+        </dl>
+        <p class="zone-updated">
+          Last space update:
+          <time class="zone-last-updated">{{ zone.last_updated or "Not recorded" }}</time>
+        </p>
+        <p class="sensor-reading">
+          Sensor:
+          <span class="zone-sensor-status">{{ zone.sensor_status }}</span>
+          <span class="zone-sensor-value">
+            {% if zone.sensor_occupied_spaces is not none %}
+              ({{ zone.sensor_occupied_spaces }} observed)
+            {% endif %}
+          </span>
+        </p>
+        <ul class="zone-issues" aria-label="Zone data warnings">
+          {% for issue in zone.consistency_issues %}
+          <li>{{ issue.message }}</li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    {% else %}
+      <p class="empty-state">Occupancy data is not available yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="support-grid" aria-label="Sensor and consistency status">
+  <article class="panel">
+    <p class="eyebrow">Supplementary observations</p>
+    <h2>Sensor status</h2>
+    <p id="sensor-status" class="sensor-status">
+      {% if dashboard_data %}
+        {{ dashboard_data.sensor_status }} — {{ dashboard_data.sensor_message }}
+      {% else %}
+        Unavailable
+      {% endif %}
+    </p>
+  </article>
+  <article class="panel">
+    <p class="eyebrow">Data validation</p>
+    <h2>Consistency checks</h2>
+    <ul id="consistency-issues" class="issue-list">
+      {% if dashboard_data %}
+        {% for issue in dashboard_data.consistency.issues %}
+        <li class="{{ issue.severity|lower }}">{{ issue.message }}</li>
+        {% else %}
+        <li>No occupancy consistency warnings.</li>
+        {% endfor %}
+      {% elif initial_issues %}
+        {% for issue in initial_issues %}
+        <li class="{{ issue.severity|lower }}">{{ issue.message }}</li>
+        {% endfor %}
+      {% endif %}
+    </ul>
+  </article>
+</section>

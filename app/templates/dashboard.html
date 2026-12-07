@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SCPPMS{% endblock %}
+{% block page_title %}Parking dashboard{% endblock %}
+
+{% block content %}
+<p class="page-intro">
+  A prototype overview of locally persisted parking occupancy and recent
+  simulated Gate activity.
+</p>
+{% include "_occupancy_panel.html" %}
+
+<section class="panel" aria-labelledby="dashboard-gate-history">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Recent system events</p>
+      <h2 id="dashboard-gate-history">Recent Gate activity</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('main.gate_history_page') }}">View history</a>
+  </div>
+  <ul id="gate-activity" class="activity-list">
+    {% if dashboard_data and dashboard_data.recent_gate_activity %}
+      {% for event in dashboard_data.recent_gate_activity %}
+      <li>
+        <span class="activity-event">{{ event.event_type }} · {{ event.decision }}</span>
+        <span>{{ event.plate_number }} — Zone {{ event.zone_id or "Unassigned" }} — {{ event.reason }}</span>
+        <time>{{ event.event_timestamp }}</time>
+        <span>{{ event.execution_time_ms|round(2) }} ms</span>
+      </li>
+      {% endfor %}
+    {% else %}
+      <li class="empty-state">No recent Gate activity.</li>
+    {% endif %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script defer src="{{ url_for('static', filename='js/occupancy.js') }}"></script>
+{% endblock %}
